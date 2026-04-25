@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
     (async () => {
       try {
-        for await (const text of stream.text_stream) {
+        for await (const text of stream) {
           await writer.write(encoder.encode(text));
         }
       } finally {
