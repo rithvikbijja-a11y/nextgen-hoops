@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     }
 
     const stream = client.messages.stream({
-      model: "claude-haiku-4-5",
+      model: "claude-3-haiku-20240307",
       max_tokens: 256,
       system: SYSTEM_PROMPT,
       messages,
@@ -40,8 +40,10 @@ export async function POST(request: Request) {
 
     (async () => {
       try {
-        for await (const text of stream) {
-          await writer.write(encoder.encode(text));
+        for await (const event of stream) {
+          if (event.type === "content_block_delta" && event.delta?.text) {
+            await writer.write(encoder.encode(event.delta.text));
+          }
         }
       } finally {
         await writer.close();
